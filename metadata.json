@@ -1,0 +1,6 @@
+{
+  "name": "DocuMaster",
+  "description": "Every File. Every Tool. One Platform. Convert, edit, merge, compress, OCR, and analyze PDFs, images, Word, Excel, PowerPoint, and files securely.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
