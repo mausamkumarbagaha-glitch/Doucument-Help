@@ -99,6 +99,7 @@ export interface PublicUser {
 export interface SiteBranding {
   appName: string;
   tagline: string;
+  ownerName: string;
   primaryColor: string;
   logoDataUrl: string;
   faviconUrl: string;

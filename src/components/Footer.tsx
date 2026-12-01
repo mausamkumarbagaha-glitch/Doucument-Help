@@ -5,6 +5,7 @@ import { PWAInstallButton } from './PWAWidgets';
 
 export const Footer: React.FC = () => {
   const { navigate, siteConfig } = usePlatform();
+  const ownerName = siteConfig.branding.ownerName || 'Mausam Kumar';
 
   return (
     <footer className="mt-20 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
@@ -19,6 +20,9 @@ export const Footer: React.FC = () => {
             </div>
             <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
               {siteConfig.branding.tagline}
+            </p>
+            <p className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              Owned &amp; Developed by <span className="font-semibold text-slate-950 dark:text-white">{ownerName}</span>
             </p>
             <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed flex items-start gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
@@ -69,7 +73,10 @@ export const Footer: React.FC = () => {
         </div>
 
         <div className="mt-10 pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
-          <p>© {new Date().getFullYear()} {siteConfig.branding.appName}. All rights reserved.</p>
+          <p>
+            © {new Date().getFullYear()} {siteConfig.branding.appName} · Owned &amp; Developed by{' '}
+            <span className="font-medium text-slate-700 dark:text-slate-200">{ownerName}</span>. All rights reserved.
+          </p>
           <p>Uploaded documents are never used for AI training · Automatic temporary file deletion active</p>
         </div>
       </div>

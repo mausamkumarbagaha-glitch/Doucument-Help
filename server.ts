@@ -990,6 +990,7 @@ ${routes
     const schema = z.object({
       appName: z.string().min(1).max(60),
       tagline: z.string().max(140),
+      ownerName: z.string().min(1).max(100).optional().default('Mausam Kumar'),
       primaryColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
       logoDataUrl: z.string().max(300_000).optional().default(''),
       faviconUrl: z.string().max(300_000).optional().default('/icon.svg'),

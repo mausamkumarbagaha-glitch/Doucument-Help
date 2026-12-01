@@ -29,6 +29,7 @@ export interface UserRecord {
 export interface SiteBranding {
   appName: string;
   tagline: string;
+  ownerName: string;
   primaryColor: string;
   logoDataUrl: string;
   faviconUrl: string;
@@ -157,6 +158,7 @@ class PlatformStore {
   branding: SiteBranding = {
     appName: 'DocuMaster',
     tagline: 'Every File. Every Tool. One Platform.',
+    ownerName: 'Mausam Kumar',
     primaryColor: '#1D4ED8',
     logoDataUrl: '',
     faviconUrl: '/icon.svg',
@@ -223,9 +225,9 @@ class PlatformStore {
     },
   ];
 
-  privacyPolicy = `DocuMaster is designed around local-first document processing. Tools labeled "Local · Browser" execute completely on your device without transmitting file bytes over the network. Tools labeled "Server · Auto-deleted" transmit only the file or extracted text needed for that specific operation over HTTPS, store temporary working files in isolated per-request directories, and permanently delete them as soon as the response finishes (with a 10-minute maximum failsafe sweep). We never sell user data and never use uploaded documents for AI model training.`;
+  privacyPolicy = `DocuMaster (owned and developed by Mausam Kumar) is designed around local-first document processing. Tools labeled "Local · Browser" execute completely on your device without transmitting file bytes over the network. Tools labeled "Server · Auto-deleted" transmit only the file or extracted text needed for that specific operation over HTTPS, store temporary working files in isolated per-request directories, and permanently delete them as soon as the response finishes (with a 10-minute maximum failsafe sweep). We never sell user data and never use uploaded documents for AI model training.`;
 
-  termsOfService = `DocuMaster provides document, PDF, image, spreadsheet, OCR, and AI utility tools. You retain full ownership of all files you process. You agree not to upload unlawful content or attempt to bypass document encryption without authorization. Output files should always be reviewed before legal, financial, or archival submission.`;
+  termsOfService = `DocuMaster is owned and developed by Mausam Kumar and provides document, PDF, image, spreadsheet, OCR, and AI utility tools. You retain full ownership of all files you process. You agree not to upload unlawful content or attempt to bypass document encryption without authorization. Output files should always be reviewed before legal, financial, or archival submission.`;
 
   toolOverrides: Record<string, ToolOverride> = {};
 
