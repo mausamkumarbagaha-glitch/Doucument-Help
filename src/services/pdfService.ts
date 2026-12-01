@@ -8,7 +8,10 @@ import type { OutputFileResult, ProcessingReport } from '../types/platform';
 import { parsePageRange, stripExt } from '../utils/fileUtils';
 import { encodeCanvasToBmp } from './imageService';
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  typeof document !== 'undefined'
+    ? new URL('./pdf.worker.min.mjs', document.baseURI).href
+    : './pdf.worker.min.mjs';
 
 export interface PdfDocumentSummary {
   pageCount: number;

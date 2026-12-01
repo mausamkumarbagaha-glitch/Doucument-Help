@@ -13,7 +13,7 @@ export const Footer: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
           <div className="space-y-3">
             <div className="flex items-center gap-2.5">
-              <img src="/icon.svg" alt={siteConfig.branding.appName} className="w-7 h-7 rounded-md" />
+              <img src="./icon.svg" alt={siteConfig.branding.appName} className="w-7 h-7 rounded-md" />
               <span className="font-display text-base font-bold text-slate-950 dark:text-white">
                 {siteConfig.branding.appName}
               </span>

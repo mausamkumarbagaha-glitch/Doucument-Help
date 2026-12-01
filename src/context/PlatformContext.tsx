@@ -20,6 +20,58 @@ interface PlatformContextValue {
   setPendingFiles: (files: File[]) => void;
 }
 
+const KNOWN_APP_ROUTES = new Set([
+  '/',
+  '/tools',
+  '/pricing',
+  '/login',
+  '/profile',
+  '/admin',
+  '/privacy',
+  '/terms',
+]);
+
+function isKnownAppPath(pathname: string): boolean {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  return (
+    KNOWN_APP_ROUTES.has(clean) ||
+    clean.startsWith('/tools/') ||
+    clean.startsWith('/category/')
+  );
+}
+
+function detectHashRouting(): boolean {
+  if (typeof window === 'undefined') return false;
+  const host = window.location.hostname.toLowerCase();
+  if (
+    host.endsWith('.github.io') ||
+    host === 'github.io' ||
+    window.location.protocol === 'file:'
+  ) {
+    return true;
+  }
+  if (window.location.hash.startsWith('#/')) {
+    return true;
+  }
+  const pathname = window.location.pathname || '/';
+  if (pathname !== '/' && !isKnownAppPath(pathname)) {
+    return true;
+  }
+  return false;
+}
+
+function readCurrentRoute(useHash: boolean): string {
+  if (typeof window === 'undefined') return '/';
+  if (useHash) {
+    const rawHash = window.location.hash || '';
+    const stripped = rawHash.replace(/^#/, '');
+    if (!stripped || stripped === '/') return '/';
+    return stripped.startsWith('/') ? stripped : `/${stripped}`;
+  }
+  const pathname = window.location.pathname || '/';
+  return isKnownAppPath(pathname) ? pathname : '/';
+}
+
 const DEFAULT_CONFIG: SiteConfig = {
   branding: {
     appName: 'DocuMaster',
@@ -27,7 +79,7 @@ const DEFAULT_CONFIG: SiteConfig = {
     ownerName: 'Mausam Kumar',
     primaryColor: '#1D4ED8',
     logoDataUrl: '',
-    faviconUrl: '/icon.svg',
+    faviconUrl: './icon.svg',
     heroHeading: 'Everything You Need to Manage Your Files.',
     heroSubheading:
       'Convert, edit, merge, compress, scan with OCR, and analyze PDFs, images, spreadsheets, and Office documents with local-first browser processing.',
@@ -67,7 +119,8 @@ const DEFAULT_CONFIG: SiteConfig = {
 const PlatformContext = createContext<PlatformContextValue | null>(null);
 
 export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [route, setRoute] = useState<string>(() => window.location.pathname || '/');
+  const [useHashRouting] = useState<boolean>(() => detectHashRouting());
+  const [route, setRoute] = useState<string>(() => readCurrentRoute(detectHashRouting()));
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     try {
       const saved = localStorage.getItem('documaster_theme');
@@ -118,19 +171,31 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const refreshSiteConfig = useCallback(async () => {
     try {
       const resp = await fetch('/api/site-config');
-      if (resp.ok) {
-        const data = (await resp.json()) as SiteConfig;
-        setSiteConfig(data);
-        if (data.branding?.primaryColor) {
-          document.documentElement.style.setProperty('--brand-primary', data.branding.primaryColor);
-        }
-        if (data.branding?.faviconUrl) {
-          const link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
-          if (link) link.href = data.branding.faviconUrl;
+      const contentType = resp.headers.get('content-type') || '';
+      if (resp.ok && contentType.includes('application/json')) {
+        const data = (await resp.json()) as Partial<SiteConfig>;
+        if (data && data.branding && data.plans) {
+          setSiteConfig({
+            ...DEFAULT_CONFIG,
+            ...data,
+            branding: { ...DEFAULT_CONFIG.branding, ...data.branding },
+            plans: { ...DEFAULT_CONFIG.plans, ...data.plans },
+          });
+          if (data.branding.primaryColor) {
+            document.documentElement.style.setProperty('--brand-primary', data.branding.primaryColor);
+          }
+          if (data.branding.faviconUrl) {
+            const link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+            if (link) {
+              link.href = data.branding.faviconUrl.startsWith('/icon.svg')
+                ? './icon.svg'
+                : data.branding.faviconUrl;
+            }
+          }
         }
       }
     } catch {
-      // Keep default config when offline
+      // Keep default config when offline or hosted statically (e.g. GitHub Pages)
     }
   }, []);
 
@@ -139,20 +204,33 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, [refreshSiteConfig]);
 
   useEffect(() => {
-    const onPopState = () => {
-      setRoute(window.location.pathname || '/');
+    const onRouteChange = () => {
+      setRoute(readCurrentRoute(useHashRouting));
     };
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
-  }, []);
+    window.addEventListener('popstate', onRouteChange);
+    window.addEventListener('hashchange', onRouteChange);
+    return () => {
+      window.removeEventListener('popstate', onRouteChange);
+      window.removeEventListener('hashchange', onRouteChange);
+    };
+  }, [useHashRouting]);
 
-  const navigate = useCallback((path: string) => {
-    if (path !== window.location.pathname) {
-      window.history.pushState({}, '', path);
-    }
-    setRoute(path);
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-  }, []);
+  const navigate = useCallback(
+    (path: string) => {
+      const normalized = path.startsWith('/') ? path : `/${path}`;
+      if (useHashRouting) {
+        const targetHash = `#${normalized}`;
+        if (window.location.hash !== targetHash) {
+          window.location.hash = targetHash;
+        }
+      } else if (normalized !== window.location.pathname) {
+        window.history.pushState({}, '', normalized);
+      }
+      setRoute(normalized);
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    },
+    [useHashRouting]
+  );
 
   const setSession = useCallback((token: string | null, nextUser: PublicUser | null) => {
     setAuthToken(token);

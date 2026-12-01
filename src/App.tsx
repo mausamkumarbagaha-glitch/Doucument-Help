@@ -144,10 +144,55 @@ const AppRouter: React.FC = () => {
   );
 };
 
+class AppErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { hasError: boolean; message: string }
+> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false, message: '' };
+  }
+
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, message: error?.message || 'Unexpected rendering error.' };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 p-6">
+          <div className="max-w-md w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 text-center space-y-4 shadow-sm">
+            <h1 className="font-display text-xl font-bold text-slate-950 dark:text-white">
+              Something went wrong
+            </h1>
+            <p className="text-sm text-slate-600 dark:text-slate-400">
+              {this.state.message}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                this.setState({ hasError: false, message: '' });
+                window.location.hash = '#/';
+                window.location.reload();
+              }}
+              className="rounded-lg bg-blue-700 hover:bg-blue-800 px-5 py-2.5 text-sm font-semibold text-white cursor-pointer"
+            >
+              Reload DocuMaster
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export default function App() {
   return (
-    <PlatformProvider>
-      <AppRouter />
-    </PlatformProvider>
+    <AppErrorBoundary>
+      <PlatformProvider>
+        <AppRouter />
+      </PlatformProvider>
+    </AppErrorBoundary>
   );
 }

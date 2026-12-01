@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express, { type NextFunction, type Request, type Response } from 'express';
+import fs from 'fs';
 import multer from 'multer';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -1106,6 +1107,22 @@ ${routes
   } else {
     const distDir = path.resolve(__dirname, 'dist');
     app.use(express.static(distDir, { index: false }));
+    app.get(/\/assets\/([^/]+)$/, (req, res, next) => {
+      const candidate = path.join(distDir, 'assets', path.basename(req.params[0] || ''));
+      if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+        res.sendFile(candidate);
+        return;
+      }
+      next();
+    });
+    app.get(/\/(icon\.svg|apple-touch-icon\.png|pdf\.worker\.min\.mjs|manifest\.webmanifest|registerSW\.js|sw\.js|workbox-[^/]+\.js|pwa-[^/]+\.png)$/, (req, res, next) => {
+      const candidate = path.join(distDir, path.basename(req.params[0] || ''));
+      if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+        res.sendFile(candidate);
+        return;
+      }
+      next();
+    });
     app.use((_req, res) => {
       res.sendFile(path.join(distDir, 'index.html'));
     });

@@ -52,7 +52,7 @@ export const Header: React.FC = () => {
             />
           ) : (
             <img
-              src="/icon.svg"
+              src="./icon.svg"
               alt={siteConfig.branding.appName}
               className="w-8 h-8 rounded-lg"
             />
